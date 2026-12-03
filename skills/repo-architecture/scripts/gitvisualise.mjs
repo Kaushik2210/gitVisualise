@@ -200,7 +200,7 @@ function doInit(ctx, flags) {
 // Circular dependencies, straight from a fresh scan: nothing is written, so it is safe to run in CI on a checkout.
 function doCycles(ctx, flags) {
   const scan = scanRepo(ctx.root, { ignore: ctx.ignore, repoUrl: ctx.repoUrl, name: ctx.name, subPath: ctx.subPath });
-  const loops = cycleReport(generate(scan, { maxNodes: flags['max-nodes'], include: flags.include }));
+  const loops = cycleReport(generate(scan, { maxNodes: flags['max-nodes'], include: flags.include, cycleStepLimit: Infinity }));
   if (flags.json) console.log(JSON.stringify(loops, null, 2));
   else if (!loops.length) console.log('No circular dependencies found (type-only and lazy imports are not counted).');
   else {

@@ -450,7 +450,7 @@ export function generate(scan, opts = {}) {
   const cycleGroups = findCycles(nodes.filter((n) => !n.external).map((n) => n.id), edges.filter((e) => e.kind === 'imports' && liveSiteOf.has(e.id)));
   if (cycleGroups.length) {
     const edgeById = new Map(edges.map((e) => [e.id, e]));
-    const loops = cycleGroups.slice(0, 5).map((g) => ({ g, loop: g.path.map((id) => edgeById.get(id)) })).filter((x) => x.loop.length);
+    const loops = cycleGroups.slice(0, opts.cycleStepLimit ?? 5).map((g) => ({ g, loop: g.path.map((id) => edgeById.get(id)) })).filter((x) => x.loop.length);
     if (loops.length) {
       const plural = loops.length === 1 ? '' : 's';
       const steps = [{

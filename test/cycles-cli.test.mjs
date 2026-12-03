@@ -45,6 +45,22 @@ test('cycles command: --json is machine-readable and the run writes nothing into
   assert.deepEqual(fs.readdirSync(root).sort(), before, 'no .gitvisualise, no docs');
 });
 
+test('cycles command: JSON includes every detected group, while the guided tour shows the first five', () => {
+  const files = { 'package.json': '{"name":"d","main":"src/index.js"}', 'src/index.js': 'export {};\n' };
+  for (let i = 0; i < 6; i++) {
+    files['src/a' + i + '.js'] = "import './b" + i + ".js';\n";
+    files['src/b' + i + '.js'] = "import './a" + i + ".js';\n";
+  }
+  const root = repo(files);
+  const generated = run('generate', root);
+  assert.equal(generated.status, 0, generated.stderr);
+  const arch = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'architecture', 'architecture.json'), 'utf8'));
+  assert.equal(cycleReport(arch).length, 5);
+  const report = run('cycles', root, '--json');
+  assert.equal(report.status, 0, report.stderr);
+  assert.equal(JSON.parse(report.stdout).length, 6);
+});
+
 test('cycleReport: an architecture without a cycles flow reports nothing', () => {
   assert.deepEqual(cycleReport({ nodes: [], flows: [{ id: 'startup', steps: [] }] }), []);
   assert.deepEqual(cycleReport({}), []);
