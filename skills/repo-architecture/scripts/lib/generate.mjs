@@ -472,7 +472,7 @@ export function generate(scan, opts = {}) {
           id: `c${steps.length + 1}`, title: names.length === 2 ? `${names[0]} ⇄ ${names[1]}` : `Loop through ${names[0]} (${names.length} steps)`,
           nodes: g.nodes.slice(0, 8), edges: loop.map((e) => e.id).slice(0, 12), origin: 'auto',
           narration: `${[...shown, names[0]].join(' → ')}. Each arrow is an import found in the code${g.nodes.length > names.length ? `; ${g.nodes.length} components are tied together by loops like this` : ''}. Breaking any one of these imports (for example by moving the shared part into a third module) removes this loop.`,
-          sources: [liveSiteOf.get(loop[0].id)],
+          sources: [liveSiteOf.get(loop[loop.length - 1].id)],
         });
       }
       flows.push({ id: 'cycles', title: 'Circular dependencies', description: 'Components that import each other in a loop, with one real loop shown for each group. Imports used only for types, or loaded lazily, are not counted.', origin: 'auto', steps });

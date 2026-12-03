@@ -65,8 +65,7 @@ test('cycles: a repository with a loop gets a "Circular dependencies" tour that 
   assert.match(flow.steps[0].title, /^1 circular dependency$/);
   assert.match(flow.steps[1].title, /a\.js ⇄ b\.js|b\.js ⇄ a\.js/);
   assert.match(flow.steps[1].narration, /a\.js → b\.js → a\.js|b\.js → a\.js → b\.js/);
-  const files = new Set(flow.steps[1].sources.map((s) => s.path));
-  assert.ok([...files].every((p) => /^src\/[ab]\.js$/.test(p)), 'evidence points at the importing line of a real file');
+  assert.deepEqual(flow.steps[1].sources, [{ path: 'src/b.js', lines: [1, 1] }], 'the closing import is b.js → a.js');
   assert.deepEqual(validate(arch, root).errors, []);
 });
 
